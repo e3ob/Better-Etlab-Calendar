@@ -1,6 +1,6 @@
 "use client";
-import { useGetAllSurveys } from "@/hooks/query";
-import { User } from "@/types";
+import { useGetAllQuestions, useGetAllSurveys } from "@/hooks/query";
+import { SurveySubmit1, User } from "@/types";
 import { Spinner } from "./ui/spinner";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
@@ -12,14 +12,21 @@ import {
   ItemMedia,
   ItemTitle,
 } from "./ui/item";
-import { useState, Fragment } from "react";
+import { useState, Fragment, useEffect } from "react";
 import { toast } from "sonner";
-import { submitSurvey } from "@/lib/axios";
+import { submitSurvey1, submitSurvey5 } from "@/lib/axios";
 
 export default function Survey({ user }: { user: User }) {
   const { data, isFetching, refetch } = useGetAllSurveys(user);
   const tos = data?.filter((s) => s.survey_id !== "" && !s.complete);
   const [submitting, setSubmitting] = useState(false);
+  const { data: questionsData, refetch: refetchQuestions } = useGetAllQuestions(
+    data,
+    user
+  );
+  useEffect(() => {
+    refetchQuestions();
+  }, [data]);
   if (isFetching) {
     return (
       <div className="flex w-full max-w-xs flex-col gap-4 [--radius:1rem]">
@@ -44,10 +51,25 @@ export default function Survey({ user }: { user: User }) {
         return;
       }
       await Promise.all(
-        sub.map((survey) => {
-          return submitSurvey(survey, user);
-        })
+        sub
+          .filter((s) => s.type === "5")
+          .map((survey) => {
+            return submitSurvey5(survey, user);
+          })
       );
+      if (questionsData && questionsData.length > 0) {
+        const q: SurveySubmit1[] = [];
+        questionsData.forEach((surveyQ) => {
+          surveyQ.forEach((item) => {
+            q.push({
+              survey_id: item.survey_id,
+              subject_id: item.subject_id,
+              teacher_id: item.teacher_id,
+            });
+          });
+        });
+        await Promise.all(q.map((surveyQ) => submitSurvey1(surveyQ, user)));
+      }
       await refetch();
       toast.success("All surveys submitted successfully", { id: t });
     } catch (error) {

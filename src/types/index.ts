@@ -49,7 +49,7 @@ export interface Surveys {
     btn_status: string
 }
 
-export interface SurveyQuestions5 {
+export interface SurveyQuestions {
     question: string
     qid: string
     type: string
@@ -57,4 +57,15 @@ export interface SurveyQuestions5 {
     option: string[]
     id: string[]
     check: string[]
+}
+
+export interface SurveyL1 {
+    subject_id: string
+    teacher_id: string
+}
+
+export interface SurveySubmit1 {
+    survey_id: string
+    subject_id: string
+    teacher_id: string
 }

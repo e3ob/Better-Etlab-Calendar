@@ -1,5 +1,5 @@
-import { getAttendance, getAllSurveys } from "@/lib/axios";
-import { Attendance, User } from "@/types";
+import { getAttendance, getAllSurveys, getSurveyQ1 } from "@/lib/axios";
+import { Attendance, Surveys, User } from "@/types";
 import { useQuery } from "@tanstack/react-query";
 
 const useGetAttendance = (user: User, date: Date) => {
@@ -23,8 +23,20 @@ const useGetAllSurveys = (user: User) => {
         retry: false,
     })
 }
+const useGetAllQuestions = (surveys: Surveys[] | undefined, user: User) => {
+    return useQuery({
+        queryKey: ["survey-key"],
+        queryFn: async () => {
+            if (!surveys || surveys.length === 0) {
+                return [];
+            }
+            return await getSurveyQ1(surveys.filter((s) => s.type === "1" && s.survey_id !== ""), user)
+        }
+    })
+}
 
 export {
     useGetAttendance,
-    useGetAllSurveys
+    useGetAllSurveys,
+    useGetAllQuestions
 }
